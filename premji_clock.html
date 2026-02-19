@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Premji Clock</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#111;
+  color:white;
+  text-align:center;
+  margin-top:80px;
+}
+
+h1{
+  font-size:50px;
+  letter-spacing:3px;
+  color:#00eaff;
+}
+
+#fullDate{
+  font-size:22px;
+  margin-bottom:30px;
+  color:#ddd;
+}
+
+.container{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  font-size:40px;
+}
+
+.box{
+  position:relative;
+  height:70px;
+  width:100px;
+  overflow:hidden;
+  border-radius:12px;
+  background:#222;
+}
+
+.value{
+  position:absolute;
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition: transform .5s ease;
+}
+
+.up{ transform:translateY(-100%); }
+.current{ transform:translateY(0%); }
+.down{ transform:translateY(100%); }
+
+.label{
+  font-size:14px;
+  color:#aaa;
+  margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>PREMJI CLOCK</h1>
+<div id="fullDate"></div>
+
+<div class="container" id="clock"></div>
+
+<script>
+
+const parts=["Hour","Min","Sec"];
+const clock=document.getElementById("clock");
+
+parts.forEach(p=>{
+  const wrap=document.createElement("div");
+  wrap.innerHTML=`
+    <div class="box">
+      <div class="value current">00</div>
+    </div>
+    <div class="label">${p}</div>
+  `;
+  clock.appendChild(wrap);
+});
+
+function format(d){
+  return [
+    d.getHours().toString().padStart(2,"0"),
+    d.getMinutes().toString().padStart(2,"0"),
+    d.getSeconds().toString().padStart(2,"0")
+  ];
+}
+
+let oldVals=["","",""];
+
+function update(){
+  const now=new Date();
+
+  // FULL DATE
+  document.getElementById("fullDate").textContent =
+    now.toLocaleDateString(undefined,{
+      weekday:"long",
+      day:"numeric",
+      month:"long",
+      year:"numeric"
+    });
+
+  // TIME ANIMATION
+  const vals=format(now);
+  const boxes=document.querySelectorAll(".box");
+
+  vals.forEach((v,i)=>{
+    if(v!==oldVals[i]){
+      const box=boxes[i];
+      const current=box.querySelector(".current");
+
+      const next=document.createElement("div");
+      next.className="value up";
+      next.textContent=v;
+      box.appendChild(next);
+
+      setTimeout(()=>{
+        current.className="value down";
+        next.className="value current";
+      },50);
+
+      setTimeout(()=>{
+        current.remove();
+      },550);
+
+      oldVals[i]=v;
+    }
+  });
+}
+
+setInterval(update,1000);
+update();
+
+</script>
+
+</body>
+</html>
